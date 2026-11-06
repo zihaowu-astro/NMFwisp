@@ -456,9 +456,12 @@ def gaussian_interpolate(data, sigma=3, axes=None):
 def clip_strip_outlier(stripes, sigma=3):
     """
     Clip outliers in horizontal or vertical stripes.
+    Outliers are judged relative to the median, so the input does not need
+    to be sky-subtracted (otherwise every stripe is clipped and the 1/f
+    correction becomes exactly zero).
     """
-    _, _, std = sigma_clipped_stats(stripes, axis=(1, 2), sigma=sigma, maxiters=10,)
-    mask_outlier = np.abs(stripes) > 10 * std[:, None, None]
+    _, med, std = sigma_clipped_stats(stripes, axis=(1, 2), sigma=sigma, maxiters=10,)
+    mask_outlier = np.abs(stripes - med[:, None, None]) > 10 * std[:, None, None]
     stripes[mask_outlier] = np.nan
     stripes = gaussian_interpolate(stripes, sigma=5, axes=(1, 2))
     return stripes
