@@ -41,20 +41,22 @@ Wisp morphology in all contaminated NIRCam detectors:
 If you use NMFwisp, please cite the paper:
 
 ```bibtex
-@ARTICLE{2026arXiv260115958W,
-       author = {{Wu}, Zihao and {Johnson}, Benjamin D. and {Eisenstein}, Daniel J. and {Cargile}, Phillip and {Hainline}, Kevin and {Hausen}, Ryan and {Rinaldi}, Pierluigi and {Robertson}, Brant E. and {Tacchella}, Sandro and {Williams}, Christina C. and {Willmer}, Christopher N.~A.},
-        title = "{JWST Advanced Deep Extragalactic Survey (JADES) Data Release 5: Wisp Subtraction with the Non-negative Matrix Factorization Algorithm}",
-      journal = {arXiv e-prints},
-     keywords = {Instrumentation and Methods for Astrophysics, Astrophysics of Galaxies},
+@ARTICLE{2026AJ....172..105W,
+       author = {{Wu}, Zihao and {Johnson}, Benjamin D. and {Eisenstein}, Daniel J. and {Cargile}, Phillip and {Hainline}, Kevin and {Hausen}, Ryan and {Rinaldi}, Pierluigi and {Robertson}, Brant E. and {Tacchella}, Sandro and {Williams}, Christina C. and et al.},
+        title = "{JWST Advanced Deep Extragalactic Survey (JADES) Data Release 5: Wisp Subtraction with the Nonnegative Matrix Factorization Algorithm}",
+      journal = {\aj},
+     keywords = {Astronomy image processing, James Webb Space Telescope, Instrumentation and Methods for Astrophysics, Astrophysics of Galaxies},
          year = 2026,
-        month = jan,
-          eid = {arXiv:2601.15958},
-        pages = {arXiv:2601.15958},
-          doi = {10.48550/arXiv.2601.15958},
+        month = aug,
+       volume = {172},
+       number = {2},
+          eid = {105},
+        pages = {105},
+          doi = {10.3847/1538-3881/ae8254},
 archivePrefix = {arXiv},
        eprint = {2601.15958},
  primaryClass = {astro-ph.IM},
-       adsurl = {https://ui.adsabs.harvard.edu/abs/2026arXiv260115958W},
+       adsurl = {https://scixplorer.org/abs/2026AJ....172..105W},
       adsnote = {Provided by the SAO/NASA Astrophysics Data System}
 }
 ```
