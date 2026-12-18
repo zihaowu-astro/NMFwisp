@@ -1,42 +1,79 @@
 # NMFwisp
 
-The morphology of JWST wisp artifacts can vary between observations, making single-template subtraction methods prone to residual artifacts. NMFwisp uses a multi-component template approach that captures these morphological variations effectively, resulting in cleaner wisp subtraction and reduced residuals compared to the standard STScI method.
+[![PyPI](https://img.shields.io/pypi/v/nmfwisp.svg)](https://pypi.org/project/nmfwisp/)
+[![AJ](https://img.shields.io/badge/AJ-172%2C%20105-blue.svg)](https://doi.org/10.3847/1538-3881/ae8254)
+[![arXiv](https://img.shields.io/badge/arXiv-2601.15958-b31b1b.svg)](https://arxiv.org/abs/2601.15958)
+[![Docs](https://img.shields.io/badge/docs-online-brightgreen.svg)](https://zihaowu-astro.github.io/NMFwisp/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/zihaowu-astro/NMFwisp/blob/main/LICENSE)
 
-NMFwisp is developed as part of the data reduction pipeline for the JWST Advanced Deep Extragalactic Survey (JADES), one of the largest and deepest JWST programs.
+**Subtract wisp artifacts from JWST/NIRCam images with multi-component NMF templates.**
 
-This package is easy to install and use. For installation instructions, usage examples, and detailed documentation, please visit: https://zihaowu-astro.github.io/NMFwisp/
+![Example data, wisp-subtracted data, and fitted wisp model](https://raw.githubusercontent.com/zihaowu-astro/NMFwisp/main/docs/example.png)
+
+Wisps are scattered-light artifacts in NIRCam short-wavelength images. Their morphology varies between observations, so subtraction with a single template can leave residuals. NMFwisp fits each exposure with a multi-component template basis built with non-negative matrix factorization (NMF), which captures this variation and gives cleaner subtraction than the standard STScI single-template method.
+
+NMFwisp is the wisp-subtraction step of the JADES Data Release 5 reduction pipeline. The bundled templates are learned from deep JADES data and are included in the package.
 
 ## Installation
-
-Install from PyPI:
 
 ```bash
 pip install nmfwisp
 ```
 
-Development install from source:
+Requires Python ≥ 3.10, NumPy, Astropy, and SciPy.
+
+## Quickstart
+
+Apply NMFwisp in Stage 2 of the JWST calibration, before 1/f correction. Most users only need `fit_wisp`.
+
+Download the example data (one NIRCam exposure and its source mask):
 
 ```bash
-git clone https://github.com/zihaowu-astro/NMFwisp.git
-cd NMFwisp
-pip install -e .
+curl -L -O https://github.com/zihaowu-astro/NMFwisp/releases/download/v1.0/example-data.tar.gz
+tar -xzf example-data.tar.gz
 ```
 
-## Wisp Figures
+Fit and subtract the wisp:
 
-Example wisp subtraction:
+```python
+from astropy.io import fits
+from nmfwisp import fit_wisp
 
-![Example NMFwisp subtraction](docs/example.png)
+filename = "./data/jw01286001001_07201_00003_nrcb4_rate.fits"
+maskfile = "./data/jw01286001001_07201_00003_nrcb4_cal_bkgsub_tweak_smask-full.fits"
 
-Multi-component NMF wisp features:
+data = fits.open(filename)["SCI"].data
+err = fits.open(filename)["ERR"].data
+mask = fits.open(maskfile)[0].data.astype(bool)  # True = source or bad pixel
 
-![Multi-component NMF wisp features](docs/wisp_components.png)
+wisp, wisp_e = fit_wisp(
+    data,
+    err,
+    mask,
+    detector_name="nrcb4",
+    filter_name="F150W",
+    correct_1f=False,
+)
+corrected = data - wisp
+```
 
-Wisp morphology in all contaminated NIRCam detectors:
+`fit_wisp` returns the wisp model and its uncertainty. Set `correct_1f=True` to fit the wisp and 1/f noise together (recommended; see [Advanced Usage](https://zihaowu-astro.github.io/NMFwisp/#advanced)).
 
-![Wisp morphology across affected NIRCam detectors](docs/all_wisps.jpg)
+The source mask can be built from the long-wavelength images taken at the same time, with the script in [Source Masks](https://zihaowu-astro.github.io/NMFwisp/source-mask.html). Detectors and filters with bundled templates are listed in [Templates](https://zihaowu-astro.github.io/NMFwisp/#templates); wisp-free detectors (nrca1, nrca2, nrcb1, nrcb2) and F070W return a zero model.
 
-## Reference
+## How it works
+
+Each wisp is modeled as a non-negative combination of several template components, fitted per exposure:
+
+![Multi-component NMF wisp features](https://raw.githubusercontent.com/zihaowu-astro/NMFwisp/main/docs/wisp_components.png)
+
+Wisp morphology in all affected NIRCam detectors (F150W):
+
+![Wisp morphology across affected NIRCam detectors](https://raw.githubusercontent.com/zihaowu-astro/NMFwisp/main/docs/all_wisps.jpg)
+
+Full documentation: https://zihaowu-astro.github.io/NMFwisp/
+
+## Citation
 
 If you use NMFwisp, please cite the paper:
 
@@ -60,3 +97,5 @@ archivePrefix = {arXiv},
       adsnote = {Provided by the SAO/NASA Astrophysics Data System}
 }
 ```
+
+Questions and bug reports are welcome on the [issue tracker](https://github.com/zihaowu-astro/NMFwisp/issues).
